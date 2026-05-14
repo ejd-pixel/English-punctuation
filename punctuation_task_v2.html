@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Punctuation Correction Task</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f5f0;--surface:#ffffff;--surface2:#f0ede6;--border:#ddd9d0;--border2:#c8c3b8;
+  --text:#1a1814;--text2:#6b6760;--text3:#9e9a94;
+  --accent:#2d5a8e;--accent-bg:#eaf1f9;
+  --success:#1e6e4a;--success-bg:#e8f5ee;
+  --danger:#b83232;--danger-bg:#fbecec;
+  --radius:8px;--radius-lg:12px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:2rem 1rem}
+.page{max-width:820px;margin:0 auto}
+.page-header{margin-bottom:1.75rem}
+.page-header h1{font-size:22px;font-weight:600;letter-spacing:-0.3px}
+.page-header p{font-size:14px;color:var(--text2);margin-top:5px;line-height:1.5}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1rem}
+
+.nav-bar{display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;flex-wrap:wrap}
+.set-title{font-size:15px;font-weight:600;flex:1;min-width:160px}
+.nav-btn{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:5px 12px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;color:var(--text);transition:background 0.12s}
+.nav-btn:hover:not(:disabled){background:var(--surface2)}
+.nav-btn:disabled{opacity:0.3;cursor:default}
+.prog{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;background:var(--surface2);border-radius:20px;padding:3px 10px}
+
+.sent-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:0.9rem 1.1rem;margin-bottom:8px;display:flex;gap:12px;align-items:baseline}
+.sent-num{font-size:11px;font-family:'DM Mono',monospace;color:var(--text3);min-width:20px;padding-top:2px}
+.sent-body{flex:1;font-size:16px;line-height:2.1;word-spacing:1px}
+
+.gap-btn{display:inline-block;width:10px;height:22px;vertical-align:middle;cursor:pointer;border-radius:3px;background:transparent;border:none;padding:0;position:relative}
+.gap-btn::after{content:'';display:block;width:2px;height:14px;background:var(--border2);border-radius:1px;margin:4px auto 0;transition:background 0.1s,transform 0.1s}
+.gap-btn:hover::after{background:var(--text2);transform:scaleX(2)}
+
+.placed{display:inline-block;font-size:15px;font-weight:600;color:var(--text);vertical-align:middle;min-width:8px;text-align:center;cursor:pointer;border-radius:3px;padding:0 1px;transition:background 0.1s}
+.placed:hover{background:var(--surface2)}
+.placed.correct{color:var(--success)}
+.placed.wrong{color:var(--danger);text-decoration:line-through}
+.missed-mark{display:inline-block;font-size:15px;font-weight:600;color:var(--danger);vertical-align:middle;min-width:8px;text-align:center}
+
+.picker-wrap{display:none;margin:0.75rem 0 0.25rem;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:10px 14px}
+.picker-wrap.open{display:block}
+.picker-label{font-size:11px;font-family:'DM Mono',monospace;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px}
+.picker-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.p-chip{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);font-size:18px;font-weight:600;cursor:pointer;color:var(--text);font-family:'DM Mono',monospace;transition:background 0.1s,border-color 0.1s}
+.p-chip:hover{background:var(--surface2);border-color:var(--border2)}
+.p-chip-action{font-size:13px;color:var(--text2);padding:0 10px;cursor:pointer;height:38px;display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);font-family:'DM Sans',sans-serif;transition:background 0.1s}
+.p-chip-action:hover{background:var(--surface2)}
+
+.divider{height:1px;background:var(--border);margin:1.25rem 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font-family:'DM Sans',sans-serif;font-size:13px;padding:7px 16px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);cursor:pointer;color:var(--text);transition:background 0.12s}
+.btn:hover{background:var(--surface2)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:#244d7a;border-color:#244d7a}
+.score{font-size:13px;font-family:'DM Mono',monospace;color:var(--text2);margin-left:4px}
+.hint{font-size:13px;color:var(--text2);margin-top:8px;min-height:18px}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="page-header">
+    <h1>Punctuation correction task</h1>
+    <p>Click between words where you think punctuation is missing, then choose the correct mark from the picker. There are no visible gaps — you need to find them yourself.</p>
+  </div>
+
+  <div class="card">
+    <div class="nav-bar">
+      <div class="set-title" id="setTitle"></div>
+      <button class="nav-btn" id="prevBtn" onclick="prevSet()">← prev</button>
+      <span class="prog" id="prog"></span>
+      <button class="nav-btn" id="nextBtn" onclick="nextSet()">next →</button>
+    </div>
+
+    <div id="sentArea"></div>
+
+    <div class="picker-wrap" id="pickerWrap">
+      <div class="picker-label">Insert punctuation</div>
+      <div class="picker-chips" id="pickerChips"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="checkAnswers()">Check answers</button>
+      <button class="btn" onclick="revealAnswers()">Reveal</button>
+      <button class="btn" onclick="clearAnswers()">Clear</button>
+      <span class="score" id="scoreEl"></span>
+    </div>
+    <div class="hint" id="hintEl"></div>
+  </div>
+</div>
+
+<script>
+const MARKS = [',','.','?','!','\'',':','"','…'];
+
+const SETS = [
+  { title:"Set 1", sentences:[
+    { text:"I bought apples_ oranges_ bananas_ and grapes at the market.", gaps:[{p:1,m:","},{p:2,m:","},{p:3,m:","}]},
+    { text:"Where did you put my book_", gaps:[{p:1,m:"?"}]},
+    { text:"She will_not be attending the meeting tomorrow.", gaps:[{p:1,m:"'"}]},
+    { text:"The dog_s collar was bright red.", gaps:[{p:1,m:"'"}]},
+    { text:"The recipe requires three main ingredients_ flour, eggs, and milk.", gaps:[{p:1,m:":"}]}
+  ]},
+  { title:"Set 2", sentences:[
+    { text:"Despite the rain_ we decided to go for a walk.", gaps:[{p:1,m:","}]},
+    { text:"That was an amazing performance_", gaps:[{p:1,m:"!"}]},
+    { text:"I_m going to the cinema tonight.", gaps:[{p:1,m:"'"}]},
+    { text:"The teacher_s desk was covered in books.", gaps:[{p:1,m:"'"}]},
+    { text:"There was only one thing left to do_ apologise.", gaps:[{p:1,m:":"}]}
+  ]},
+  { title:"Set 3", sentences:[
+    { text:"The tall_ dark_ mysterious stranger walked into the room.", gaps:[{p:1,m:","},{p:2,m:","}]},
+    { text:"The lesson starts at 9 o'clock_", gaps:[{p:1,m:"."}]},
+    { text:"They_ve already finished their homework.", gaps:[{p:1,m:"'"}]},
+    { text:"James_ bike had a flat tyre.", gaps:[{p:1,m:"'"}]},
+    { text:"Shakespeare wrote many famous plays_ Romeo and Juliet, Hamlet, and Macbeth.", gaps:[{p:1,m:":"}]}
+  ]},
+  { title:"Set 4", sentences:[
+    { text:"My sister_ who lives in London_ is visiting next week.", gaps:[{p:1,m:","},{p:2,m:","}]},
+    { text:"Can you help me with this problem_", gaps:[{p:1,m:"?"}]},
+    { text:"He_s not ready to leave yet.", gaps:[{p:1,m:"'"}]},
+    { text:"The children_s playground was newly renovated.", gaps:[{p:1,m:"'"}]},
+    { text:"The teacher made an important announcement_ the exam had been postponed.", gaps:[{p:1,m:":"}]}
+  ]},
+  { title:"Set 5", sentences:[
+    { text:"After the concert_ we went for dinner.", gaps:[{p:1,m:","}]},
+    { text:"Watch out for that car_", gaps:[{p:1,m:"!"}]},
+    { text:"We_re planning a surprise party.", gaps:[{p:1,m:"'"}]},
+    { text:"The bird_s nest was high in the tree.", gaps:[{p:1,m:"'"}]},
+    { text:"I have one simple rule_ always be on time.", gaps:[{p:1,m:":"}]}
+  ]},
+  { title:"Set 6", sentences:[
+    { text:"The dog barked loudly_ but the cat ignored it.", gaps:[{p:1,m:","}]},
+    { text:"She walked home after school_", gaps:[{p:1,m:"."}]},
+    { text:"You would_not believe what happened!", gaps:[{p:1,m:"'"}]},
+    { text:"All the students_ homework must be handed in by Friday.", gaps:[{p:1,m:"'"}]},
+    { text:"The sign read_ Danger Keep Out.", gaps:[{p:1,m:":"}]}
+  ]},
+  { title:"Set 7", sentences:[
+    { text:"Mrs Jones_ the headteacher_ called an assembly.", gaps:[{p:1,m:","},{p:2,m:","}]},
+    { text:"What time does the film start_", gaps:[{p:1,m:"?"}]},
+    { text:"It_s the best film I have ever seen.", gaps:[{p:1,m:"'"}]},
+    { text:"The ladies_ coats were hanging in the cloakroom.", gaps:[{p:1,m:"'"}]},
+    { text:"She had three options_ stay, leave, or compromise.", gaps:[{p:1,m:":"}]}
+  ]},
+  { title:"Set 8", sentences:[
+    { text:"We need flour_ sugar_ butter_ and eggs for the cake.", gaps:[{p:1,m:","},{p:2,m:","},{p:3,m:","}]},
+    { text:"I can_t believe we won the match_", gaps:[{p:1,m:"'"},{p:2,m:"!"}]},
+    { text:"I have_not seen him since Monday.", gaps:[{p:1,m:"'"}]},
+    { text:"My brother_s room is always messy.", gaps:[{p:1,m:"'"}]},
+    { text:"The Inspector warns them_ 'We don't live alone.'", gaps:[{p:1,m:":"}]}
+  ]},
+  { title:"Set 9", sentences:[
+    { text:"Although I was tired_ I finished my homework.", gaps:[{p:1,m:","}]},
+    { text:"Do you want to come to the party_", gaps:[{p:1,m:"?"}]},
+    { text:"They_ll arrive at six o'clock.", gaps:[{p:1,m:"'"}]},
+    { text:"The men_s changing room is on the left.", gaps:[{p:1,m:"'"}]},
+    { text:"The documentary explored a fascinating topic_ the migration of butterflies.", gaps:[{p:1,m:":"}]}
+  ]},
+  { title:"Set 10", sentences:[
+    { text:"The small_ friendly puppy wagged its tail.", gaps:[{p:1,m:","}]},
+    { text:"The sky was a beautiful shade of blue_", gaps:[{p:1,m:"."}]},
+    { text:"She_d been waiting for hours.", gaps:[{p:1,m:"'"}]},
+    { text:"The cat_s whiskers twitched nervously.", gaps:[{p:1,m:"'"}]},
+    { text:"Remember this_ honesty is always the best policy.", gaps:[{p:1,m:":"}]}
+  ]},
+  { title:"Set 11 — mixed", sentences:[
+    { text:"The storm was approaching fast_ the sky turned dark_ the wind picked up_", gaps:[{p:1,m:":"},{p:2,m:","},{p:3,m:"…"}]},
+    { text:"Shakespeare_s plays explore many themes_ love_ jealousy_ ambition_ and revenge_", gaps:[{p:1,m:"'"},{p:2,m:":"},{p:3,m:","},{p:4,m:","},{p:5,m:","},{p:6,m:"…"}]},
+    { text:"Mr Jones_ the new teacher_ introduced himself_ _Good morning everyone__", gaps:[{p:1,m:","},{p:2,m:","},{p:3,m:":"},{p:4,m:'"'},{p:5,m:"…"},{p:6,m:'"'}]},
+    { text:"There are three things I love about summer_ the long days_ the warm evenings_", gaps:[{p:1,m:":"},{p:2,m:","},{p:3,m:"…"}]},
+    { text:"_What makes a good friend__ someone asked_ _It_s simple_ loyalty_ honesty and kindness__", gaps:[{p:1,m:'"'},{p:2,m:"?"},{p:3,m:","},{p:4,m:'"'},{p:5,m:"'"},{p:6,m:":"},{p:7,m:","},{p:8,m:'"'},{p:9,m:"…"}]}
+  ]},
+  { title:"Set 12 — dialogue (1–5)", sentences:[
+    { text:"The teacher said_ _Please hand in your homework by Friday_", gaps:[{p:1,m:":"},{p:2,m:'"'},{p:3,m:'"'}]},
+    { text:"_Where are you going__ asked Sarah_", gaps:[{p:1,m:'"'},{p:2,m:"?"},{p:3,m:'"'}]},
+    { text:"_I can_t believe it__ he shouted_ _We actually won_", gaps:[{p:1,m:'"'},{p:2,m:"'"},{p:3,m:"!"},{p:4,m:'"'},{p:5,m:","},{p:6,m:'"'},{p:7,m:'"'}]},
+    { text:"Macbeth declares_ _I am in blood stepped in so far_", gaps:[{p:1,m:":"},{p:2,m:'"'},{p:3,m:'"'}]},
+    { text:"According to the article_ _climate change poses a serious threat_", gaps:[{p:1,m:","},{p:2,m:'"'},{p:3,m:'"'}]}
+  ]},
+  { title:"Set 13 — dialogue (6–10)", sentences:[
+    { text:"_Help__ she screamed_ _The building is on fire_", gaps:[{p:1,m:'"'},{p:2,m:"!"},{p:3,m:'"'},{p:4,m:'"'},{p:5,m:'"'}]},
+    { text:"The sign warned_ _Danger_ do not enter_", gaps:[{p:1,m:":"},{p:2,m:'"'},{p:3,m:":"},{p:4,m:'"'}]},
+    { text:"_Why are you late__ asked the headteacher_", gaps:[{p:1,m:'"'},{p:2,m:"?"},{p:3,m:'"'},{p:4,m:"."}]},
+    { text:"In the words of Martin Luther King_ _I have a dream_", gaps:[{p:1,m:":"},{p:2,m:'"'},{p:3,m:'"'}]},
+    { text:"_Stop talking__ demanded Mr Williams_ _and pay attention_", gaps:[{p:1,m:'"'},{p:2,m:","},{p:3,m:'"'},{p:4,m:'"'},{p:5,m:'"'}]}
+  ]}
+];
+
+let cur = 0;
+let state = [];
+let activePicker = null;
+let checked = false;
+
+function buildState(setIdx) {
+  state = SETS[setIdx].sentences.map(s => {
+    const parts = s.text.split('_');
+    const slots = parts.slice(0,-1).map((_,i) => ({ idx:i, correct: s.gaps[i] ? s.gaps[i].m : '', placed:'' }));
+    return { parts, slots };
+  });
+}
+
+function renderSet() {
+  checked = false;
+  activePicker = null;
+  document.getElementById('pickerWrap').classList.remove('open');
+  document.getElementById('scoreEl').textContent = '';
+  document.getElementById('hintEl').textContent = '';
+  document.getElementById('setTitle').textContent = SETS[cur].title;
+  document.getElementById('prog').textContent = (cur+1) + ' / ' + SETS.length;
+  document.getElementById('prevBtn').disabled = cur === 0;
+  document.getElementById('nextBtn').disabled = cur === SETS.length - 1;
+  buildState(cur);
+  renderSentences();
+}
+
+function renderSentences() {
+  const area = document.getElementById('sentArea');
+  area.innerHTML = '';
+  state.forEach((s, si) => {
+    const card = document.createElement('div');
+    card.className = 'sent-card';
+    const num = document.createElement('span');
+    num.className = 'sent-num';
+    num.textContent = si + 1;
+    const body = document.createElement('span');
+    body.className = 'sent-body';
+    s.parts.forEach((part, pi) => {
+      body.appendChild(document.createTextNode(part));
+      if (pi < s.parts.length - 1) {
+        const slot = s.slots[pi];
+        if (slot.placed) {
+          const sp = document.createElement('span');
+          sp.className = 'placed' + (checked ? (slot.placed === slot.correct ? ' correct' : ' wrong') : '');
+          sp.textContent = slot.placed;
+          sp.title = 'Click to change or remove';
+          sp.onclick = () => openPicker(si, pi);
+          body.appendChild(sp);
+        } else {
+          const btn = document.createElement('button');
+          btn.className = 'gap-btn';
+          btn.setAttribute('aria-label', 'Insert punctuation here');
+          btn.onclick = () => openPicker(si, pi);
+          body.appendChild(btn);
+          if (checked && slot.correct) {
+            const miss = document.createElement('span');
+            miss.className = 'missed-mark';
+            miss.textContent = slot.correct;
+            body.appendChild(miss);
+          }
+        }
+      }
+    });
+    card.appendChild(num);
+    card.appendChild(body);
+    area.appendChild(card);
+  });
+}
+
+function openPicker(si, pi) {
+  activePicker = { si, pi };
+  const wrap = document.getElementById('pickerWrap');
+  wrap.classList.add('open');
+  const chips = document.getElementById('pickerChips');
+  chips.innerHTML = '';
+  MARKS.forEach(m => {
+    const c = document.createElement('span');
+    c.className = 'p-chip';
+    c.textContent = m;
+    c.onclick = () => placeMark(m);
+    chips.appendChild(c);
+  });
+  if (state[si].slots[pi].placed) {
+    const rem = document.createElement('span');
+    rem.className = 'p-chip-action';
+    rem.textContent = 'remove';
+    rem.onclick = () => placeMark('');
+    chips.appendChild(rem);
+  }
+  const cancel = document.createElement('span');
+  cancel.className = 'p-chip-action';
+  cancel.textContent = 'cancel';
+  cancel.onclick = () => { wrap.classList.remove('open'); activePicker = null; };
+  chips.appendChild(cancel);
+}
+
+function placeMark(m) {
+  if (!activePicker) return;
+  const { si, pi } = activePicker;
+  state[si].slots[pi].placed = m;
+  checked = false;
+  document.getElementById('pickerWrap').classList.remove('open');
+  activePicker = null;
+  document.getElementById('scoreEl').textContent = '';
+  document.getElementById('hintEl').textContent = '';
+  renderSentences();
+}
+
+function checkAnswers() {
+  checked = true;
+  let correct = 0, total = 0, missed = 0;
+  state.forEach(s => {
+    s.slots.forEach(slot => {
+      if (!slot.correct) return;
+      total++;
+      if (slot.placed === slot.correct) correct++;
+      else if (!slot.placed) missed++;
+    });
+  });
+  document.getElementById('scoreEl').textContent = correct + ' / ' + total + ' correct';
+  document.getElementById('hintEl').textContent = missed > 0
+    ? missed + ' gap' + (missed > 1 ? 's' : '') + ' still missing — shown in red.'
+    : correct === total ? 'All correct — well done!' : '';
+  renderSentences();
+}
+
+function revealAnswers() {
+  checked = true;
+  state.forEach(s => { s.slots.forEach(slot => { if (slot.correct) slot.placed = slot.correct; }); });
+  document.getElementById('scoreEl').textContent = '';
+  document.getElementById('hintEl').textContent = 'Answers revealed.';
+  document.getElementById('pickerWrap').classList.remove('open');
+  activePicker = null;
+  renderSentences();
+}
+
+function clearAnswers() {
+  checked = false;
+  state.forEach(s => { s.slots.forEach(slot => { slot.placed = ''; }); });
+  document.getElementById('scoreEl').textContent = '';
+  document.getElementById('hintEl').textContent = '';
+  document.getElementById('pickerWrap').classList.remove('open');
+  activePicker = null;
+  renderSentences();
+}
+
+function prevSet() { if (cur > 0) { cur--; renderSet(); } }
+function nextSet() { if (cur < SETS.length - 1) { cur++; renderSet(); } }
+
+renderSet();
+</script>
+</body>
+</html>
